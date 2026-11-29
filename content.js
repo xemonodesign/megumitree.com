@@ -7,7 +7,7 @@ export const SITE = 'megumitree.com';
 
 // ハートを数える置き場所のURL（counter/ を Cloudflare に出したあとで入れる）。
 // 空のあいだは、見ている人のブラウザの中だけで数える。
-export const HEART_API = '';
+export const HEART_API = 'https://megumitree-hearts.xemono-inc.workers.dev';
 
 export const SECTIONS = [
   {

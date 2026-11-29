@@ -1,9 +1,10 @@
 # ハートの数の置き場所
 
 GitHub Pages だけでは「みんなが押した数」を貯められないので、数だけを Cloudflare Workers（無料枠）に置く。
-まだ出していない。出すまでは、サイトは見ている人のブラウザの中だけで数える。
+2026-11-30 に Cloudflare の「xemono inc」アカウントへ出した： https://megumitree-hearts.xemono-inc.workers.dev
+この URL を `content.js` の `HEART_API` に入れてある。空にすると、見ている人のブラウザの中だけで数える形に戻る。
 
-## 出し方（Cloudflare のアカウントでログインする人がやる）
+## 出し直し方（`worker.js` を直したとき。KV はもう作ってあるので `wrangler deploy` だけでよい）
 
 ```bash
 cd counter
