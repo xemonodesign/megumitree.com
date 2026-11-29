@@ -1,0 +1,4 @@
+megumitree.com の読み上げ音声は Fish Audio S2 Pro で作っています。
+Built with Fish Audio.
+
+This model is licensed under the Fish Audio Research License, Copyright (c) 39 AI, INC. All Rights Reserved.

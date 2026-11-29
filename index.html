@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>megumitree.com — とりいめぐみが作ったものの面白がり方</title>
+<meta name="description" content="とりいめぐみが作ったもの（ワンドウ、ニュー木、はいロボ、知性bot、Xemono社）の面白がり方を、siki sokdo が案内します。">
+<meta property="og:title" content="megumitree.com">
+<meta property="og:description" content="とりいめぐみが作ったものの面白がり方">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+<header class="hd">
+  <a class="brand" href="./">megumitree.com</a>
+  <div class="hd-btns">
+    <button type="button" class="btn sp-only" id="btnToc" aria-controls="toc" aria-expanded="false">目次</button>
+    <button type="button" class="btn" id="btnPrint">印刷</button>
+    <button type="button" class="btn" id="btnText">テキスト版</button>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <nav class="toc" id="toc" aria-label="目次"></nav>
+
+  <section class="stage" aria-label="ショート動画">
+    <div class="feed" id="feed" tabindex="0"></div>
+    <div class="cap" id="cap" aria-hidden="true"></div>
+    <button type="button" class="heart" id="heart" aria-label="ハート">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540L12 21.350z"/></svg>
+      <span id="heartN">0</span>
+    </button>
+  </section>
+
+  <aside class="script" id="script" aria-label="原稿" aria-live="off">
+    <div class="script-body" id="scriptBody"></div>
+  </aside>
+
+  <div class="siki" id="siki">
+    <div class="siki-bubble" id="sikiBubble" role="status"></div>
+    <div class="siki-fig" id="sikiFig" role="img" aria-label="siki sokdo"></div>
+    <button type="button" class="hibot" id="hibot" aria-label="はいロボ" tabindex="-1">
+      <span class="hibot-pu" id="hibotPu">プ</span>
+      <img src="assets/hibot/hibot.png" alt="">
+    </button>
+  </div>
+</main>
+
+<div class="loader" id="loader">
+  <div class="loader-in">
+    <p class="loader-brand">megumitree.com</p>
+    <button type="button" class="play" id="btnStart" aria-label="再生">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <p class="loader-note">再生ボタンを押すと開始<br><small>音声解説が出ます</small></p>
+  </div>
+</div>
+
+<dialog class="textdlg" id="textDlg">
+  <div class="textdlg-hd">
+    <strong>テキスト版</strong>
+    <span class="textdlg-btns">
+      <button type="button" class="btn" id="btnCopy">コピー</button>
+      <button type="button" class="btn" id="btnTextClose">閉じる</button>
+    </span>
+  </div>
+  <pre id="textPre"></pre>
+</dialog>
+
+<div class="print" id="print"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

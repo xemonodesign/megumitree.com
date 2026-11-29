@@ -1,0 +1,9 @@
+# 元素材とメモ（公開しない）
+/siki/
+/movie/
+/voice_ref/
+/question.md
+.DS_Store
+.claude/
+node_modules/
+.wrangler/
