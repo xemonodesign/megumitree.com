@@ -26,6 +26,14 @@ npx wrangler deploy
 
 出てきた URL（`https://megumitree-hearts.<アカウント>.workers.dev`）を、`content.js` の `HEART_API` に入れる。
 
+## 見た人の数
+
+- `https://megumitree-hearts.xemono-inc.workers.dev/stats` をブラウザで開くと、数が出る
+    - `open`：ページを開いた回数、`start`：再生ボタンを押した回数、`end`：一番下まで見た回数
+    - それぞれ `total`（合計）と `days`（日本時間の日ごと）
+- Cloudflare の画面なら、Workers & Pages → KV → HEARTS → `stats` の中身が同じもの
+- 数えるのは回数だけ。同じ人が2回開けば2。だれが見たかは貯めていない
+
 ## 知っておくこと
 
 - 押せるのは `worker.js` の `ORIGINS` に書いたサイトからだけ。公開先の URL が変わったらここを直す。

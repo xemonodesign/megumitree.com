@@ -430,7 +430,7 @@ const io = new IntersectionObserver(
 items.forEach((it) => io.observe(it));
 
 new IntersectionObserver(
-  (es) => es.forEach((e) => { if (e.isIntersecting && started) { stopNarration(); clearTimeout(startTimer); finishNarration(); react('end', { hold: false }); } }),
+  (es) => es.forEach((e) => { if (e.isIntersecting && started) { stopNarration(); clearTimeout(startTimer); finishNarration(); react('end', { hold: false }); track('end'); } }),
   { root: feed, threshold: 0.9 }
 ).observe($('#endcap'));
 
@@ -458,6 +458,16 @@ $$('.toc, .script').forEach((el) =>
     feed.scrollBy({ top: e.deltaY });
   }, { passive: true })
 );
+
+/* ---------- 数える（開いた・再生を押した・一番下まで見た） ---------- */
+// 1回開くごとに、それぞれ1度だけ。だれが見たかは送らない。数は HEART_API の /stats で見られる
+const tracked = new Set();
+function track(name) {
+  if (!HEART_API || tracked.has(name)) return;
+  tracked.add(name);
+  fetch(`${HEART_API}/ev?name=${name}`, { method: 'POST', keepalive: true }).catch(() => {});
+}
+track('open');
 
 /* ---------- ハート ---------- */
 // HEART_API（content.js）が空のあいだは、見ている人のブラウザの中だけでショートごとに数える。
@@ -558,6 +568,7 @@ const SILENCE = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfA
 setActive(0);
 $('#btnStart').addEventListener('click', () => {
   started = true;
+  track('start');
   document.body.classList.remove('is-loading');
   // スマホのSafariは、押した瞬間に鳴らした音声要素しかあとで鳴らせないので、ここで一度さわっておく
   // 鳴らすのは無音。前は「おおっ」の声で、消音が間に合わず聞こえることがあった
