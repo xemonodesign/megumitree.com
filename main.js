@@ -68,7 +68,7 @@ let faceBase = 'base-normal'; // まばたき・反応のあとに戻る顔
 let faceLock = false;         // 反応中は上書きしない
 let faceAt = 0;               // 最後に顔を変えた時刻
 let glitchTimer = 0;
-const GLITCH_RATE = 0.1; // 表情を変えるとき、グリッチが出る割合
+const GLITCH_RATE = 0; // 表情を変えるとき、グリッチが出る割合（0 = 出さない）
 function show(name) {
   if (name === faceNow || !faces[name]) return;
   faces[faceNow].classList.remove('on');
