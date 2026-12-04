@@ -104,6 +104,7 @@ const narr = {
   t: 0, dur: 0, playing: false, done: false, useAudio: false, token: 0, line: -1,
   pending: false, // 声が鳴りはじめるのを待っているあいだ（字幕を先に進めない）
   cues: null, cue: 0, // 知性の回で「知性」と聞こえる時刻
+  pu: 0, puHold: false, // はいロボの回：次に相槌を打つ行の番号と、相槌のあいだ声を止めているか
 };
 narr.audio.preload = 'auto';
 const noVoice = new Set();
@@ -130,7 +131,7 @@ function paintLine(k) {
   const first = narr.line === -2;
   narr.line = k;
   nextTalkFace();
-  if (!first) hibotPu(); // はいロボは話の合間に、プ
+  if (!first && !narr.useAudio) hibotPu(); // 声がないときは、行の変わり目で、プ（声があるときは tick で、話の切れ目に）
   // 声がないときは、「知性」の入った行に来たところで、はい
   if (!narr.useAudio && k >= 0 && narr.lines[k]?.text.includes(CHISEI_WORD)) chiseiHai();
   $('h1', scriptBody)?.classList.toggle('now', k === -1);
@@ -150,6 +151,9 @@ function paintLine(k) {
   }
 }
 
+let puTimer = 0;
+const PU_AFTER = 0.08; // 行を言い終わってから相槌までの間（秒）
+const PU_HOLD = 650;   // 相槌のあいだ声を止めておく長さ（ミリ秒）
 let autoTimer = 0;
 let autoMove = false; // 自動で次へ送った切り替えかどうか（その時は siki は騒がない）
 function stopNarration() {
@@ -173,6 +177,7 @@ function startNarration(i) {
   narr.dur = c / CHARS_PER_SEC;
   narr.t = 0; narr.done = false; narr.line = -2; narr.useAudio = false;
   narr.pending = false; narr.cues = null; narr.cue = 0;
+  narr.pu = 0; narr.puHold = false; clearTimeout(puTimer);
   $$('.ln', scriptBody).forEach((p) => p.classList.remove('done', 'now'));
   $$('.links').forEach((l) => l.classList.remove('ready'));
   narr.playing = true;
@@ -217,7 +222,7 @@ function autoNext() {
 let last = performance.now();
 function tick(now) {
   const dt = (now - last) / 1000; last = now;
-  if (narr.playing && !reactHold && !narr.pending) {
+  if (narr.playing && !reactHold && !narr.pending && !narr.puHold) {
     if (narr.useAudio) narr.t = narr.audio.currentTime;
     else narr.t += Math.min(dt, 0.1);
     const p = narr.dur ? narr.t / narr.dur : 1;
@@ -228,6 +233,19 @@ function tick(now) {
         // ends の1つめはタイトルの終わり
         const k = ends.findIndex((e) => narr.t < e + 0.15);
         paintLine((k < 0 ? ends.length - 1 : k) - 1);
+        // はいロボは、行を言い終わって話が途切れたところで、プ。そのあいだ声を止めて間を空ける
+        if (narr.sec.id === 'hibot' && narr.pu < ends.length - 1 && narr.t >= ends[narr.pu] + PU_AFTER) {
+          narr.pu++;
+          narr.puHold = true;
+          narr.audio.pause();
+          hibotPu();
+          const token = narr.token;
+          puTimer = setTimeout(() => {
+            if (token !== narr.token) return;
+            narr.puHold = false;
+            if (narr.playing && !reactHold) narr.audio.play().catch(() => {});
+          }, PU_HOLD);
+        }
         if (narr.sec.id === 'chisei') {
           if (!narr.cues) narr.cues = chiseiCues(narr.sec, ends);
           while (narr.cue < narr.cues.length && narr.t >= narr.cues[narr.cue]) { narr.cue++; chiseiHai(); }
@@ -290,7 +308,7 @@ function endReact() {
   bubble.classList.remove('on');
   siki.classList.remove('react');
   faceLock = false; show(faceBase);
-  if (reactHold) { reactHold = false; if (narr.playing && narr.useAudio) narr.audio.play().catch(() => {}); }
+  if (reactHold) { reactHold = false; if (narr.playing && narr.useAudio && !narr.puHold) narr.audio.play().catch(() => {}); }
 }
 // siki をクリックするとクレジット（声は出さない）
 sikiFig.addEventListener('click', () => {
