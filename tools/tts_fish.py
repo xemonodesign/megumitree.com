@@ -132,6 +132,11 @@ def main() -> None:
         wav.unlink()
         if not name.startswith("react-"):
             timing[name] = [round(e / TEMPO, 2) for e in ends]
+            # タイトルコールだけの短い mp3（サイトが先に取っておいて、スクロールした瞬間に鳴らす）
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-i", str(VOICE / f"{name}.mp3"), "-t", str(timing[name][0]), "-ac", "1", "-b:a", "96k", str(VOICE / f"title-{name}.mp3")],
+                check=True,
+            )
         timing_path.write_text(json.dumps(timing, ensure_ascii=False, indent=1) + "\n")
         print(f"{name}.mp3  {t / TEMPO:.1f}s  {len(ends)} lines", flush=True)
 

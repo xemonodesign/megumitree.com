@@ -48,6 +48,7 @@ HF_HUB_OFFLINE=1 ~/niseakane/.venv/bin/python tools/tts_fish.py
 ```
 
 `assets/voice/<名前>.mp3` と、字幕を声に合わせるための `timing.json` ができる。
+タイトルコールだけの短い `title-<名前>.mp3` もいっしょにできる（サイトが先に取っておいて、スクロールした瞬間に鳴らす）。
 名前を後ろに付けるとその分だけ作り直す（例：`... tts_fish.py about react-heart-0`）。
 読みまちがいは `tools/tts_fish.py` の `READ`、真似させる元の声は `REF` と `REF_TEXT`、速さは `TEMPO`、言い方を変えたいときは `SEED` を直す。
 サイトに載せるなら「Built with Fish Audio」の表示が要る（Fish Audio Research License）。
