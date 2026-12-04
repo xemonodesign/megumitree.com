@@ -104,13 +104,22 @@ const narr = {
   t: 0, dur: 0, playing: false, done: false, useAudio: false, token: 0, line: -1,
   pending: false, // 声が鳴りはじめるのを待っているあいだ（字幕を先に進めない）
   cues: null, cue: 0, // 知性の回で「知性」と聞こえる時刻
-  pu: 0, puHold: false, // はいロボの回：次に相槌を打つ行の番号と、相槌のあいだ声を止めているか
+  pu: 0, // はいロボの回：次に相槌を打つ行の番号
+  inTitle: false, // 先に取っておいたタイトルコールを鳴らしているあいだ
 };
 narr.audio.preload = 'auto';
 const noVoice = new Set();
 // 行ごとの終わりの時刻（tools/tts_fish.py が書き出す）。あれば字幕を声にぴったり合わせる
 let TIMING = {};
 fetch('assets/voice/timing.json').then((r) => (r.ok ? r.json() : {})).then((j) => { TIMING = j; }).catch(() => {});
+
+// タイトルコールだけ先に取っておく（assets/voice/title-<id>.mp3）。スクロールした瞬間に鳴らすため
+const tAudio = new Audio();
+const TITLE_URL = {};
+for (const s of SECTIONS) {
+  fetch(`assets/voice/title-${s.id}.mp3`).then((r) => (r.ok ? r.blob() : null))
+    .then((b) => { if (b) TITLE_URL[s.id] = URL.createObjectURL(b); }).catch(() => {});
+}
 
 function renderScript(i) {
   const sec = SECTIONS[i];
@@ -151,20 +160,19 @@ function paintLine(k) {
   }
 }
 
-let puTimer = 0;
-const PU_AFTER = 0.08; // 行を言い終わってから相槌までの間（秒）
-const PU_HOLD = 650;   // 相槌のあいだ声を止めておく長さ（ミリ秒）
+const PU_AFTER = 0.35; // 行を言い終わってから相槌までの間（秒）。声は止めない
 let autoTimer = 0;
 let autoMove = false; // 自動で次へ送った切り替えかどうか（その時は siki は騒がない）
 function stopNarration() {
   clearTimeout(autoTimer);
   narr.token++;
   narr.audio.pause();
+  tAudio.pause();
   narr.playing = false;
   siki.classList.remove('talk');
 }
 
-function startNarration(i) {
+function startNarration(i, { first = false } = {}) {
   stopNarration();
   const sec = SECTIONS[i];
   const token = narr.token;
@@ -177,7 +185,7 @@ function startNarration(i) {
   narr.dur = c / CHARS_PER_SEC;
   narr.t = 0; narr.done = false; narr.line = -2; narr.useAudio = false;
   narr.pending = false; narr.cues = null; narr.cue = 0;
-  narr.pu = 0; narr.puHold = false; clearTimeout(puTimer);
+  narr.pu = 0; narr.inTitle = false;
   $$('.ln', scriptBody).forEach((p) => p.classList.remove('done', 'now'));
   $$('.links').forEach((l) => l.classList.remove('ready'));
   narr.playing = true;
@@ -190,6 +198,26 @@ function startNarration(i) {
   a.src = `assets/voice/${sec.id}.mp3`;
   a.onloadedmetadata = () => { if (token === narr.token && isFinite(a.duration)) narr.dur = a.duration; };
   a.onerror = () => { noVoice.add(sec.id); if (token === narr.token) narr.pending = false; };
+  // タイトルコールが取ってあれば、それをすぐ鳴らし、そのあいだに本体を読みこんで続きから鳴らす
+  // （最初の1回は、押した瞬間に本体を鳴らさないとスマホで鳴らなくなるので、本体を頭から）
+  const ends = TIMING[sec.id];
+  if (!first && TITLE_URL[sec.id] && ends?.length === narr.lines.length + 1) {
+    narr.inTitle = true;
+    narr.useAudio = true;
+    a.preload = 'auto';
+    a.addEventListener('loadedmetadata', () => { if (token === narr.token && a.currentTime < ends[0] - 0.05) a.currentTime = ends[0]; }, { once: true });
+    a.load();
+    tAudio.src = TITLE_URL[sec.id];
+    const body = () => {
+      if (token !== narr.token || !narr.inTitle) return;
+      narr.inTitle = false;
+      try { a.currentTime = ends[0]; } catch {}
+      if (!reactHold) a.play().catch(() => {});
+    };
+    tAudio.onended = body;
+    tAudio.play().catch(body);
+    return;
+  }
   // 鳴りはじめるまで字幕は待つ（先に1行めが点いて、タイトルで消えて、また点くのを防ぐ）
   narr.pending = true;
   a.play().then(
@@ -205,7 +233,7 @@ function finishNarration(natural = false) {
   setTimeout(() => { if (!narr.playing && faceBase === 'base-smile') setFace('base-normal'); }, 1600);
   $('h1', scriptBody)?.classList.remove('now');
   $('.cap-title', cap)?.classList.remove('now');
-  if (natural) hibotPu();
+  if (natural) setTimeout(hibotPu, PU_AFTER * 1000);
   // 喋り終わったら自動で次へ。最後の回のあとは一番下へ
   clearTimeout(autoTimer);
   if (natural) autoTimer = setTimeout(autoNext, 1300);
@@ -222,29 +250,21 @@ function autoNext() {
 let last = performance.now();
 function tick(now) {
   const dt = (now - last) / 1000; last = now;
-  if (narr.playing && !reactHold && !narr.pending && !narr.puHold) {
-    if (narr.useAudio) narr.t = narr.audio.currentTime;
+  if (narr.playing && !reactHold && !narr.pending) {
+    if (narr.useAudio) narr.t = narr.inTitle ? Math.min(tAudio.currentTime, (TIMING[narr.sec.id]?.[0] || 0)) : narr.audio.currentTime;
     else narr.t += Math.min(dt, 0.1);
     const p = narr.dur ? narr.t / narr.dur : 1;
-    if (p >= 1 || (narr.useAudio && narr.audio.ended)) finishNarration(true);
+    if (!narr.inTitle && (p >= 1 || (narr.useAudio && narr.audio.ended))) finishNarration(true);
     else {
       const ends = narr.useAudio && TIMING[narr.sec.id];
       if (ends && ends.length === narr.lines.length + 1) {
         // ends の1つめはタイトルの終わり
         const k = ends.findIndex((e) => narr.t < e + 0.15);
         paintLine((k < 0 ? ends.length - 1 : k) - 1);
-        // はいロボは、行を言い終わって話が途切れたところで、プ。そのあいだ声を止めて間を空ける
+        // はいロボは、行を言い終わって少ししたところで、プ（声は待たせない）
         if (narr.sec.id === 'hibot' && narr.pu < ends.length - 1 && narr.t >= ends[narr.pu] + PU_AFTER) {
           narr.pu++;
-          narr.puHold = true;
-          narr.audio.pause();
           hibotPu();
-          const token = narr.token;
-          puTimer = setTimeout(() => {
-            if (token !== narr.token) return;
-            narr.puHold = false;
-            if (narr.playing && !reactHold) narr.audio.play().catch(() => {});
-          }, PU_HOLD);
         }
         if (narr.sec.id === 'chisei') {
           if (!narr.cues) narr.cues = chiseiCues(narr.sec, ends);
@@ -294,7 +314,7 @@ function react(key, { hold = true } = {}) {
   faceLock = true; show(r.faces[Math.floor(Math.random() * r.faces.length)]);
 
   const voiced = r.voice !== false;
-  if (voiced && hold && narr.playing) { reactHold = true; if (narr.useAudio) narr.audio.pause(); }
+  if (voiced && hold && narr.playing) { reactHold = true; if (narr.useAudio) { narr.audio.pause(); tAudio.pause(); } }
   const file = `react-${key}-${n}`;
   if (voiced && !noReactVoice.has(file)) {
     rAudio.src = `assets/voice/${file}.mp3`;
@@ -308,7 +328,7 @@ function endReact() {
   bubble.classList.remove('on');
   siki.classList.remove('react');
   faceLock = false; show(faceBase);
-  if (reactHold) { reactHold = false; if (narr.playing && narr.useAudio && !narr.puHold) narr.audio.play().catch(() => {}); }
+  if (reactHold) { reactHold = false; if (narr.playing && narr.useAudio) (narr.inTitle ? tAudio : narr.audio).play().catch(() => {}); }
 }
 // siki をクリックするとクレジット（声は出さない）
 sikiFig.addEventListener('click', () => {
@@ -385,16 +405,12 @@ function setActive(i) {
   lastChange = now;
   stopNarration();
   reactHold = false;
-  let wait = 450;
+  // スクロールしたら待たせずに読みはじめる（反応は吹き出しだけなので、声はぶつからない）
   const auto = autoMove; autoMove = false;
-  if (auto) wait = 700;
-  else if (prev >= 0) {
-    react(rapid >= 1 ? 'fast' : 'scroll', { hold: false });
-    wait = rapid >= 1 ? 1900 : 1500;
-  }
+  if (!auto && prev >= 0) react(rapid >= 1 ? 'fast' : 'scroll', { hold: false });
   $('.cap-line', cap).textContent = '';
   clearTimeout(startTimer);
-  startTimer = setTimeout(() => startNarration(i), wait);
+  startTimer = setTimeout(() => startNarration(i), auto ? 300 : 0);
 }
 
 const io = new IntersectionObserver(
@@ -535,9 +551,11 @@ $('#btnStart').addEventListener('click', () => {
   // スマホのSafariは、押した瞬間に鳴らした音声要素しかあとで鳴らせないので、ここで一度さわっておく
   rAudio.muted = true; rAudio.src = 'assets/voice/react-scroll-0.mp3';
   rAudio.play().catch(() => {}).finally(() => { rAudio.pause(); rAudio.muted = false; });
+  tAudio.muted = true; tAudio.src = `assets/voice/title-${SECTIONS[active].id}.mp3`;
+  tAudio.play().catch(() => {}).finally(() => { tAudio.pause(); tAudio.muted = false; });
   piuAudio.muted = true; piuAudio.src = 'assets/hibot/piu_100.mp3';
   piuAudio.play().catch(() => {}).finally(() => { piuAudio.pause(); piuAudio.muted = false; });
   videos[active].play().catch(() => {});
-  startNarration(active);
+  startNarration(active, { first: true });
   feed.focus({ preventScroll: true });
 });
