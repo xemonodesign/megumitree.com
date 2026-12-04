@@ -160,7 +160,7 @@ function paintLine(k) {
   }
 }
 
-const PU_AFTER = 0.35; // 行を言い終わってから相槌までの間（秒）。声は止めない
+const PU_AFTER = 0.1; // 行を言い終わってから相槌までの間（秒）。声は止めない
 let autoTimer = 0;
 let autoMove = false; // 自動で次へ送った切り替えかどうか（その時は siki は騒がない）
 function stopNarration() {
