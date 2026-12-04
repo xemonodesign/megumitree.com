@@ -1,4 +1,4 @@
-# megumitree.com
+# megumitree
 
 とりいめぐみの自己紹介サイト。siki sokdo が、作ったものの面白がり方を案内する。
 ビルドなしの静的サイトで、このフォルダをそのまま GitHub Pages に置けば動く。

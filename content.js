@@ -3,7 +3,7 @@
 // 真ん中の動画は assets/movie/<id>.mp4。focus は横長の動画を縦に切り抜くときの中心（左右% 上下%）。
 // 音声は assets/voice/<id>.mp3 を置くと再生される（なければ字幕だけ進む）。
 
-export const SITE = 'megumitree.com';
+export const SITE = 'megumitree';
 
 // ハートを数える置き場所のURL（counter/ を Cloudflare に出したあとで入れる）。
 // 空のあいだは、見ている人のブラウザの中だけで数える。
