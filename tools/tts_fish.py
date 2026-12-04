@@ -2,6 +2,7 @@
 
     ~/niseakane/.venv/bin/python ~/Claude/web_torii/tools/tts_fish.py            # 全部
     ~/niseakane/.venv/bin/python ~/Claude/web_torii/tools/tts_fish.py about      # 名前を指定したものだけ
+    ~/niseakane/.venv/bin/python ~/Claude/web_torii/tools/tts_fish.py --en       # 英語版（assets/voice/en/）
 
 読ませる文は assets/voice/txt/*.txt（node tools/voice-text.mjs で書き出したもの）。
 1行ずつ合成してつなぎ、assets/voice/<名前>.mp3 と、行ごとの終わりの時刻 timing.json を出す。
@@ -77,9 +78,34 @@ READ = [
     ("叫んでいる街", "叫んでいるまち"),
 ]
 
+# 英語版の読みの直し
+READ_EN = [
+    ("siki sokdo", "shiki sokudo"),
+    ("Xemono", "Kusemono"),
+    ("Newki", "New-kee"),
+    ('"Ki"', '"Kee"'),
+    ("Wandow", "Wandoh"),
+    ("Hai-Robo", "Hi Robo"),
+    ('"Pu', '"Poo'),
+    ("Chisei", "Chee-say"),
+    ("Megumi Torii", "Megoomi Toh-ree"),
+    ("Torii", "Toh-ree"),
+    ("UIs", "U.I.s"),
+    ("3,000", "three thousand"),
+    ("Shimokitazawa", "Shimo Kitazawa"),
+    ("a CV", "a C.V."),
+]
+
+# --en を付けると英語版：assets/voice/en/ の txt を読んで、同じ場所に出す
+EN = "--en" in sys.argv
+if EN:
+    sys.argv.remove("--en")
+    VOICE = VOICE / "en"
+    TEMPO = 1.1  # 英語は日本語ほど早口にしない
+
 
 def reading(text: str) -> str:
-    for a, b in READ:
+    for a, b in (READ_EN if EN else READ):
         text = text.replace(a, b)
     return text
 
