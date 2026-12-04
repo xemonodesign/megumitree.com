@@ -146,6 +146,16 @@ body.is-loading .ln.done { opacity: 1; }
 /* 絵の入れ替え：新しい絵はすぐ出し、前の絵はほんの少し遅れて消す（両方が半透明になる瞬間を作らない） */
 .siki-fig img.on { opacity: 1; transition: none; }
 .siki.react .siki-fig { animation: hop .5s ease-out; }
+/* 表情を入れ替えるときのグリッチ：絵が横にずれて、赤と水色の色ずれが出て、帯状に欠ける（0.22秒） */
+.siki-fig.glitch img.on { animation: glitch .22s steps(1) both; }
+@keyframes glitch {
+  0%   { transform: translate(-7px, 0) skewX(-6deg); filter: drop-shadow(5px 0 0 rgba(255, 0, 90, .8)) drop-shadow(-5px 0 0 rgba(0, 220, 255, .8)); clip-path: inset(0 0 62% 0); }
+  20%  { transform: translate(6px, 2px); filter: drop-shadow(-6px 0 0 rgba(255, 0, 90, .8)) drop-shadow(6px 0 0 rgba(0, 220, 255, .8)); clip-path: inset(30% 0 28% 0); }
+  40%  { transform: translate(-4px, -1px) skewX(4deg); filter: drop-shadow(4px 0 0 rgba(255, 0, 90, .7)) drop-shadow(-4px 0 0 rgba(0, 220, 255, .7)); clip-path: inset(58% 0 6% 0); }
+  60%  { transform: translate(3px, 0); filter: drop-shadow(-3px 0 0 rgba(255, 0, 90, .6)) drop-shadow(3px 0 0 rgba(0, 220, 255, .6)); clip-path: inset(12% 0 40% 0); }
+  80%  { transform: translate(-2px, 0); filter: drop-shadow(2px 0 0 rgba(255, 0, 90, .5)) drop-shadow(-2px 0 0 rgba(0, 220, 255, .5)); clip-path: none; }
+  100% { transform: none; filter: none; clip-path: none; }
+}
 @keyframes hop { 30% { transform: translateY(-16px) rotate(2deg); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
 /* はいロボ・知性：siki の左上の空いたところにとまる。それぞれ自分の回だけ出る */
 .hibot {
@@ -247,7 +257,7 @@ body:not(.is-loading) .loader { opacity: 0; visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .play, .siki.talk .siki-fig { animation: none; }
+  .play, .siki.talk .siki-fig, .siki-fig.glitch img.on { animation: none; }
 }
 
 /* ---------- 印刷 ---------- */
