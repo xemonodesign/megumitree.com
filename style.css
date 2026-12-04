@@ -189,8 +189,6 @@ body.is-loading .ln.done { opacity: 1; }
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
   text-shadow: 0 1px 10px rgba(0, 12, 28, .7);
   background: var(--paper); color: #fff; transition: opacity .5s, visibility .5s;
-  /* 風景の中の siki。字が読めるよう、うすく暗くする。siki が切れないよう少し右下寄せ */
-  background: linear-gradient(rgba(0, 12, 28, .40), rgba(0, 12, 28, .40)), url(assets/bg/start.webp) 58% 60% / cover no-repeat, var(--paper);
 }
 body:not(.is-loading) .loader { opacity: 0; visibility: hidden; }
 .loader-in { display: grid; justify-items: center; gap: 22px; text-align: center; }
