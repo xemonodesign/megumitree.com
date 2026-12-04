@@ -5,7 +5,7 @@
 
 const IDS = ['about', 'wandow', 'newki', 'hibot', 'chisei', 'xemono', 'torii'];
 // 押せるのはこのサイトからだけ
-const ORIGINS = ['https://megumitree.com', 'https://www.megumitree.com', 'https://xemonodesign.github.io', 'http://localhost:4174'];
+const ORIGINS = ['https://megumitree.com', 'https://www.megumitree.com', 'https://torii.xemono.life', 'https://xemonodesign.github.io', 'http://localhost:4174'];
 
 export default {
   async fetch(req, env) {
