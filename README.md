@@ -19,6 +19,7 @@ http://localhost:4174 を開く（`file://` で直接開くと動かない）。
 - `assets/movie/` — 真ん中の動画（`<id>.mp4`）と、印刷のサムネ（`<id>.jpg`）
 - `assets/siki/` — siki の表情（元の絵は `siki/`、公開しない）
 - `assets/voice/` — 読み上げの mp3
+- `assets/chisei/` — 知性の絵（かしこ研サイトのもの）。知性の回だけ siki の横に出て、「知性」と聞こえるたびに「はい」
 - `assets/hibot/` — はいロボの絵と相槌の音（かしこ研サイトのもの）。はいロボの回だけ siki の横に出る
 - `NOTICE.txt` — Fish Audio のライセンス表示。消さない
 - `counter/` — ハートの数を貯める置き場所（まだ出していない）

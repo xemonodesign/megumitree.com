@@ -200,16 +200,18 @@ export const TALK_FACES = [
 
 // siki の反応。同じ台詞が続かないよう、texts から毎回ちがうものを選ぶ。faces も毎回どれか。
 // 音声は assets/voice/react-<key>-<番号>.mp3（番号は texts の並び順、0から。足すときは末尾に）。
-// voice: false のものは吹き出しだけで、声は出さない（マウスオンの反応）。
+// voice: false のものは吹き出しだけで、声は出さない（スクロールとマウスオンの反応）。
 export const REACTIONS = {
   // スクロールして次へ行ったとき
   scroll: {
+    voice: false,
     faces: ['base-wry', 'hand-wry', 'pc-wry', 'pchand-wry', 'base-blink', 'pc-blink'],
     texts: ['おおっ', 'おっと', 'おお', '次ね', 'はいはい、次', 'あ、行くのね', '切り替え早いね', '次いこ、次', 'ほい', 'そっちね',
       'あわわ', 'あわわわ', 'わわっ', 'おっとっと、待って'],
   },
   // 高速スクロール
   fast: {
+    voice: false,
     faces: ['hand-wry', 'pchand-wry', 'base-blink'],
     texts: ['おお！ざっと見るねー', '速い速い', '飛ばすねー', 'ざっとね、ざっと', '目が回るよー', 'あわわわわ'],
   },

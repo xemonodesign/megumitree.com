@@ -102,6 +102,8 @@ const narr = {
   audio: new Audio(),
   sec: null, lines: [], cum: [], total: 0,
   t: 0, dur: 0, playing: false, done: false, useAudio: false, token: 0, line: -1,
+  pending: false, // 声が鳴りはじめるのを待っているあいだ（字幕を先に進めない）
+  cues: null, cue: 0, // 知性の回で「知性」と聞こえる時刻
 };
 narr.audio.preload = 'auto';
 const noVoice = new Set();
@@ -129,6 +131,8 @@ function paintLine(k) {
   narr.line = k;
   nextTalkFace();
   if (!first) hibotPu(); // はいロボは話の合間に、プ
+  // 声がないときは、「知性」の入った行に来たところで、はい
+  if (!narr.useAudio && k >= 0 && narr.lines[k]?.text.includes(CHISEI_WORD)) chiseiHai();
   $('h1', scriptBody)?.classList.toggle('now', k === -1);
   $('.cap-title', cap)?.classList.toggle('now', k === -1);
   const ps = $$('.ln', scriptBody);
@@ -168,6 +172,7 @@ function startNarration(i) {
   narr.total = c;
   narr.dur = c / CHARS_PER_SEC;
   narr.t = 0; narr.done = false; narr.line = -2; narr.useAudio = false;
+  narr.pending = false; narr.cues = null; narr.cue = 0;
   $$('.ln', scriptBody).forEach((p) => p.classList.remove('done', 'now'));
   $$('.links').forEach((l) => l.classList.remove('ready'));
   narr.playing = true;
@@ -179,10 +184,12 @@ function startNarration(i) {
   const a = narr.audio;
   a.src = `assets/voice/${sec.id}.mp3`;
   a.onloadedmetadata = () => { if (token === narr.token && isFinite(a.duration)) narr.dur = a.duration; };
-  a.onerror = () => { noVoice.add(sec.id); };
+  a.onerror = () => { noVoice.add(sec.id); if (token === narr.token) narr.pending = false; };
+  // 鳴りはじめるまで字幕は待つ（先に1行めが点いて、タイトルで消えて、また点くのを防ぐ）
+  narr.pending = true;
   a.play().then(
-    () => { if (token === narr.token) narr.useAudio = true; else a.pause(); },
-    () => {} // ファイルなし・自動再生不可のときは字幕だけ進む
+    () => { if (token === narr.token) { narr.useAudio = true; narr.pending = false; } else a.pause(); },
+    () => { if (token === narr.token) narr.pending = false; } // ファイルなし・自動再生不可のときは字幕だけ進む
   );
 }
 
@@ -210,7 +217,7 @@ function autoNext() {
 let last = performance.now();
 function tick(now) {
   const dt = (now - last) / 1000; last = now;
-  if (narr.playing && !reactHold) {
+  if (narr.playing && !reactHold && !narr.pending) {
     if (narr.useAudio) narr.t = narr.audio.currentTime;
     else narr.t += Math.min(dt, 0.1);
     const p = narr.dur ? narr.t / narr.dur : 1;
@@ -221,6 +228,10 @@ function tick(now) {
         // ends の1つめはタイトルの終わり
         const k = ends.findIndex((e) => narr.t < e + 0.15);
         paintLine((k < 0 ? ends.length - 1 : k) - 1);
+        if (narr.sec.id === 'chisei') {
+          if (!narr.cues) narr.cues = chiseiCues(narr.sec, ends);
+          while (narr.cue < narr.cues.length && narr.t >= narr.cues[narr.cue]) { narr.cue++; chiseiHai(); }
+        }
       } else {
         const pos = p * narr.total;
         paintLine(Math.max(0, narr.cum.findIndex((c) => c > pos)));
@@ -308,6 +319,28 @@ function hibotPu(force = false) {
   hibot.classList.remove('pu'); void hibot.offsetWidth; hibot.classList.add('pu');
 }
 hibot.addEventListener('click', () => hibotPu(true));
+
+/* ---------- 知性 ---------- */
+// 知性の回だけ siki の横に出てきて、「知性」と聞こえるたびに、はい（吹き出しだけ。声はない）
+const chisei = $('#chisei');
+const CHISEI_WORD = '知性';
+function chiseiHai(force = false) {
+  if (!started || SECTIONS[active]?.id !== 'chisei' || (reactHold && !force)) return;
+  chisei.classList.remove('pu'); void chisei.offsetWidth; chisei.classList.add('pu');
+}
+chisei.addEventListener('click', () => chiseiHai(true));
+// 「知性」と言い終わる時刻。行の中の位置を、その行の長さの割合で見積もる（ends の1つめはタイトルの終わり）
+function chiseiCues(sec, ends) {
+  const texts = [sec.title, ...spoken(sec).map((l) => l.text)];
+  const out = [];
+  texts.forEach((t, j) => {
+    const from = j ? ends[j - 1] : 0;
+    for (let at = t.indexOf(CHISEI_WORD); at >= 0; at = t.indexOf(CHISEI_WORD, at + 1)) {
+      out.push(from + (ends[j] - from) * ((at + CHISEI_WORD.length) / t.length));
+    }
+  });
+  return out;
+}
 
 /* ---------- いま見ているショート ---------- */
 let startTimer = 0;
