@@ -67,10 +67,17 @@ let faceNow = 'base-normal';
 let faceBase = 'base-normal'; // まばたき・反応のあとに戻る顔
 let faceLock = false;         // 反応中は上書きしない
 let faceAt = 0;               // 最後に顔を変えた時刻
+let glitchTimer = 0;
 function show(name) {
   if (name === faceNow || !faces[name]) return;
   faces[faceNow].classList.remove('on');
   faces[name].classList.add('on');
+  // 絵を入れ替えるときのちらつきを、グリッチでごまかす（まばたきのときは入れない）
+  if (!name.includes('blink') && !faceNow.includes('blink')) {
+    sikiFig.classList.remove('glitch'); void sikiFig.offsetWidth; sikiFig.classList.add('glitch');
+    clearTimeout(glitchTimer);
+    glitchTimer = setTimeout(() => sikiFig.classList.remove('glitch'), 240);
+  }
   faceNow = name;
 }
 function setFace(name) {
