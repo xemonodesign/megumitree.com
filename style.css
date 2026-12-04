@@ -126,6 +126,7 @@ body.is-loading .ln.done { opacity: 1; }
   border: 0; border-radius: 999px; padding: 10px 18px;
   background: var(--theme); color: var(--on-theme); font-weight: 800; font-size: 14px;
   opacity: .55; transition: background .3s, opacity .6s, transform .2s;
+  white-space: nowrap; flex: none; /* せまい列でも折り返して縦長にならないように */
 }
 .linkbtn::after { content: "↗"; font-weight: 400; }
 .linkbtn:hover { background: #fff; opacity: 1; }
