@@ -59,7 +59,7 @@ const POSES = ['base', 'hand', 'pc', 'pchand'];
 const EXPRS = ['normal', 'smile', 'wry', 'blink', 'blinksmile'];
 const FACE_NAMES = POSES.flatMap((p) => EXPRS.map((e) => `${p}-${e}`)).concat(['pc-look', 'pchand-look']);
 const sikiFig = $('#sikiFig');
-sikiFig.innerHTML = FACE_NAMES.map((n) => `<img data-face="${n}" src="assets/siki/${n}.png" alt=""${n === 'base-normal' ? ' class="on"' : ''}>`).join('');
+sikiFig.innerHTML = FACE_NAMES.map((n) => `<img data-face="${n}" src="assets/siki/${n}.webp" alt=""${n === 'base-normal' ? ' class="on"' : ''}>`).join('');
 const faces = Object.fromEntries($$('img', sikiFig).map((im) => [im.dataset.face, im]));
 // 先に全部の絵を展開しておく（入れ替えた瞬間に展開が走って、絵が一瞬抜けるのを防ぐ）
 Object.values(faces).forEach((im) => { if (im.decode) im.decode().catch(() => {}); });
@@ -68,12 +68,13 @@ let faceBase = 'base-normal'; // まばたき・反応のあとに戻る顔
 let faceLock = false;         // 反応中は上書きしない
 let faceAt = 0;               // 最後に顔を変えた時刻
 let glitchTimer = 0;
+const GLITCH_RATE = 0.1; // 表情を変えるとき、グリッチが出る割合
 function show(name) {
   if (name === faceNow || !faces[name]) return;
   faces[faceNow].classList.remove('on');
   faces[name].classList.add('on');
   // 絵を入れ替えるときのちらつきを、グリッチでごまかす（まばたきのときは入れない）
-  if (!name.includes('blink') && !faceNow.includes('blink')) {
+  if (!name.includes('blink') && !faceNow.includes('blink') && Math.random() < GLITCH_RATE) {
     sikiFig.classList.remove('glitch'); void sikiFig.offsetWidth; sikiFig.classList.add('glitch');
     clearTimeout(glitchTimer);
     glitchTimer = setTimeout(() => sikiFig.classList.remove('glitch'), 240);
