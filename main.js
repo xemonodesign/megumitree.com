@@ -61,6 +61,8 @@ const FACE_NAMES = POSES.flatMap((p) => EXPRS.map((e) => `${p}-${e}`)).concat(['
 const sikiFig = $('#sikiFig');
 sikiFig.innerHTML = FACE_NAMES.map((n) => `<img data-face="${n}" src="assets/siki/${n}.png" alt=""${n === 'base-normal' ? ' class="on"' : ''}>`).join('');
 const faces = Object.fromEntries($$('img', sikiFig).map((im) => [im.dataset.face, im]));
+// 先に全部の絵を展開しておく（入れ替えた瞬間に展開が走って、絵が一瞬抜けるのを防ぐ）
+Object.values(faces).forEach((im) => { if (im.decode) im.decode().catch(() => {}); });
 let faceNow = 'base-normal';
 let faceBase = 'base-normal'; // まばたき・反応のあとに戻る顔
 let faceLock = false;         // 反応中は上書きしない
@@ -160,7 +162,7 @@ function paintLine(k) {
   }
 }
 
-const PU_AFTER = 0.1; // 行を言い終わってから相槌までの間（秒）。声は止めない
+const PU_AFTER = 0.05; // 行を言い終わってから相槌までの間（秒）。声は止めない
 let autoTimer = 0;
 let autoMove = false; // 自動で次へ送った切り替えかどうか（その時は siki は騒がない）
 function stopNarration() {
