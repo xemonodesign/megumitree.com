@@ -554,16 +554,18 @@ $('#btnToc').addEventListener('click', (e) => {
 });
 
 /* ---------- 開始 ---------- */
+const SILENCE = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'; // 無音 0.05秒
 setActive(0);
 $('#btnStart').addEventListener('click', () => {
   started = true;
   document.body.classList.remove('is-loading');
   // スマホのSafariは、押した瞬間に鳴らした音声要素しかあとで鳴らせないので、ここで一度さわっておく
-  rAudio.muted = true; rAudio.src = 'assets/voice/react-scroll-0.mp3';
+  // 鳴らすのは無音。前は「おおっ」の声で、消音が間に合わず聞こえることがあった
+  rAudio.muted = true; rAudio.src = SILENCE;
   rAudio.play().catch(() => {}).finally(() => { rAudio.pause(); rAudio.muted = false; });
-  tAudio.muted = true; tAudio.src = `assets/voice/title-${SECTIONS[active].id}.mp3`;
+  tAudio.muted = true; tAudio.src = SILENCE;
   tAudio.play().catch(() => {}).finally(() => { tAudio.pause(); tAudio.muted = false; });
-  piuAudio.muted = true; piuAudio.src = 'assets/hibot/piu_100.mp3';
+  piuAudio.muted = true; piuAudio.src = SILENCE;
   piuAudio.play().catch(() => {}).finally(() => { piuAudio.pause(); piuAudio.muted = false; });
   videos[active].play().catch(() => {});
   startNarration(active, { first: true });
