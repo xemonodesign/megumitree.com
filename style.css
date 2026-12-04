@@ -144,8 +144,6 @@ body.is-loading .ln.done { opacity: 1; }
 .siki-fig { clip-path: polygon(0 45%, 30% 45%, 38% 5%, 78% 3%, 100% 60%, 100% 100%, 0 100%); }
 .siki-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .12s; user-select: none; -webkit-user-drag: none; }
 .siki-fig img.on { opacity: 1; }
-.siki.talk .siki-fig { animation: sway 2.6s ease-in-out infinite; }
-@keyframes sway { 50% { transform: rotate(-1.2deg) translateY(-2px); } }
 .siki.react .siki-fig { animation: hop .5s ease-out; }
 @keyframes hop { 30% { transform: translateY(-16px) rotate(2deg); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
 /* はいロボ・知性：siki の左上の空いたところにとまる。それぞれ自分の回だけ出る */
