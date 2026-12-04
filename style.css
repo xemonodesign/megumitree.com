@@ -148,13 +148,13 @@ body.is-loading .ln.done { opacity: 1; }
 @keyframes sway { 50% { transform: rotate(-1.2deg) translateY(-2px); } }
 .siki.react .siki-fig { animation: hop .5s ease-out; }
 @keyframes hop { 30% { transform: translateY(-16px) rotate(2deg); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
-/* はいロボ：siki の左上の空いたところにとまる。はいロボの回だけ出る */
+/* はいロボ・知性：siki の左上の空いたところにとまる。それぞれ自分の回だけ出る */
 .hibot {
   position: absolute; left: 2%; top: 4%; width: 31%; padding: 0; border: 0; background: none;
   opacity: 0; transform: translateY(24px) scale(.9); transition: opacity .6s, transform .6s; pointer-events: none;
 }
 .hibot img { width: 100%; display: block; transform-origin: 50% 100%; }
-.app[data-sec="hibot"] .hibot { opacity: 1; transform: none; pointer-events: auto; }
+.app[data-sec="hibot"] #hibot, .app[data-sec="chisei"] #chisei { opacity: 1; transform: none; pointer-events: auto; }
 .hibot.pu img { animation: hop .45s ease-out; }
 .hibot-pu {
   position: absolute; left: -8%; top: -26%; background: #fff; color: #000; font-weight: 900; font-size: 15px;
