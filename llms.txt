@@ -1,0 +1,17 @@
+# とりいについて / About Torii
+
+> とりいめぐみ（Megumi Torii、@kinakobooster）が作ったものと、その面白がり方の解説。合成音声のキャラクター siki sokdo が、ショート動画と字幕で順に案内する。
+> A guide to the things Megumi Torii has made and how to enjoy them, narrated by siki sokdo, a synthesized-voice character.
+
+ページ本体は JavaScript で動画と声を出す作りなので、文だけ読みたいときは下の全文を使ってください。
+The page itself is video and voice driven by JavaScript. For the words alone, use the full text below.
+
+## 全文 / Full text
+
+- [日本語の全文](https://torii.xemono.life/text.md): サイトの原稿ぜんぶ（Wandow、ニュー木、はいロボ、知性bot、スライド、株式会社Xemono、とりいについて、クレジット）
+- [Full text in English](https://torii.xemono.life/en/text.md): the same script in English
+
+## ページ / Pages
+
+- [とりいについて](https://torii.xemono.life/): 日本語版
+- [About Torii](https://torii.xemono.life/en/): English version

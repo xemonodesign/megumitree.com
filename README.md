@@ -55,3 +55,13 @@ HF_HUB_OFFLINE=1 ~/niseakane/.venv/bin/python tools/tts_fish.py
 GPU（Metal）を使うので、サンドボックスの中からは動かない。
 
 未決のことは `question.md`。
+
+## 検索エンジンと LLM のための文
+
+ページは JS で動くので、JS を動かさない読み手のために同じ原稿を別の形でも置いている。
+`content.js` / `content.en.js` を直したら `node tools/static-text.mjs` を打ち直す。
+
+- `text.md`・`en/text.md`：全文
+- `llms.txt`：サイトの説明と全文の場所
+- `index.html`・`en/index.html` の `<noscript>`：全文（`<!-- static:start -->` の中。手で書かない）
+- `sitemap.xml`・`robots.txt`、head の canonical / hreflang / JSON-LD
