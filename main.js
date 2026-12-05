@@ -44,13 +44,18 @@ toc.innerHTML = `<ol>${SECTIONS.map((s, i) => `<li><button type="button" data-i=
 // 真ん中の動画。音は入れていない（siki の声とぶつかるので）
 feed.innerHTML =
   SECTIONS.map((s, i) => `<article class="item" data-i="${i}" id="s-${s.id}" aria-label="${esc(s.title)}">
-    <div class="scene"><video muted loop playsinline preload="${i < 2 ? 'auto' : 'metadata'}"
+    <div class="scene"><video muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture disableremoteplayback preload="${i < 2 ? 'auto' : 'metadata'}"
       poster="assets/movie/${s.id}.jpg" src="assets/movie/${s.id}.mp4" style="object-position:${s.focus || '50% 50%'}"></video></div>
   </article>`).join('') +
   `<div class="endcap" id="endcap">おしまい</div>`;
 
 const items = $$('.item', feed);
 const videos = items.map((it) => $('video', it));
+// アプリ内ブラウザには、playsinline を無視して動画を全画面で開くものがある。開かれたらすぐ戻す
+for (const v of videos) {
+  v.addEventListener('webkitbeginfullscreen', () => { try { v.webkitExitFullscreen(); } catch {} });
+  v.addEventListener('webkitendfullscreen', () => { if (videos[active] === v) v.play().catch(() => {}); });
+}
 
 /* ---------- siki の顔 ---------- */
 // 口パクはしない（表情ちがいの絵を入れ替えると不自然なので）。
