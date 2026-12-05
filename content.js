@@ -187,6 +187,18 @@ export const SECTIONS = [
 export const CREDITS = {
   siki: 'キャラクターデザイン・@saetsukura',
   voice: '音声・Fish Audio S2 Pro（Built with Fish Audio）',
+  // テキスト版と印刷の最後に出る。'---' の行で区切る
+  full: `siki sokdo
+なんでも教えてくれる上位存在。
+気が向いたので人間を見に来ることにした。
+
+---
+
+siki sokdo（しきそくど）はとりいの声から作ったオリジナルの合成音声キャラクターです。
+
+音声学習元：とりいめぐみ@kinakobooster
+音声合成・Fish Audio S2 Pro（Built with Fish Audio）
+イラスト：津倉冴@saetsukura`,
 };
 
 // siki の絵は assets/siki/<ポーズ>-<表情>.png。

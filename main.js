@@ -1,4 +1,7 @@
-import { SITE, SECTIONS, REACTIONS, TALK_FACES, CREDITS, HEART_API } from './content.js';
+// /en/ で開いたとき（<html lang="en">）は英語の原稿と英語の声を使う
+const EN = document.documentElement.lang === 'en';
+const { SITE, SECTIONS, REACTIONS, TALK_FACES, CREDITS, HEART_API, UI = {} } = await import(EN ? './content.en.js' : './content.js');
+const VOICE = EN ? 'assets/voice/en/' : 'assets/voice/';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -47,7 +50,7 @@ feed.innerHTML =
     <div class="scene"><video muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture disableremoteplayback preload="${i < 2 ? 'auto' : 'metadata'}"
       poster="assets/movie/${s.id}.jpg" src="assets/movie/${s.id}.mp4" style="object-position:${s.focus || '50% 50%'}"></video></div>
   </article>`).join('') +
-  `<div class="endcap" id="endcap">おしまい</div>`;
+  `<div class="endcap" id="endcap">${esc(UI.end || 'おしまい')}</div>`;
 
 const items = $$('.item', feed);
 const videos = items.map((it) => $('video', it));
@@ -126,13 +129,13 @@ narr.audio.preload = 'auto';
 const noVoice = new Set();
 // 行ごとの終わりの時刻（tools/tts_fish.py が書き出す）。あれば字幕を声にぴったり合わせる
 let TIMING = {};
-fetch('assets/voice/timing.json').then((r) => (r.ok ? r.json() : {})).then((j) => { TIMING = j; }).catch(() => {});
+fetch(`${VOICE}timing.json`).then((r) => (r.ok ? r.json() : {})).then((j) => { TIMING = j; }).catch(() => {});
 
 // タイトルコールだけ先に取っておく（assets/voice/title-<id>.mp3）。スクロールした瞬間に鳴らすため
 const tAudio = new Audio();
 const TITLE_URL = {};
 for (const s of SECTIONS) {
-  fetch(`assets/voice/title-${s.id}.mp3`).then((r) => (r.ok ? r.blob() : null))
+  fetch(`${VOICE}title-${s.id}.mp3`).then((r) => (r.ok ? r.blob() : null))
     .then((b) => { if (b) TITLE_URL[s.id] = URL.createObjectURL(b); }).catch(() => {});
 }
 
@@ -210,7 +213,7 @@ function startNarration(i, { first = false } = {}) {
 
   if (noVoice.has(sec.id)) return;
   const a = narr.audio;
-  a.src = `assets/voice/${sec.id}.mp3`;
+  a.src = `${VOICE}${sec.id}.mp3`;
   a.onloadedmetadata = () => { if (token === narr.token && isFinite(a.duration)) narr.dur = a.duration; };
   a.onerror = () => { noVoice.add(sec.id); if (token === narr.token) narr.pending = false; };
   // タイトルコールが取ってあれば、それをすぐ鳴らし、そのあいだに本体を読みこんで続きから鳴らす
@@ -332,7 +335,7 @@ function react(key, { hold = true } = {}) {
   if (voiced && hold && narr.playing) { reactHold = true; if (narr.useAudio) { narr.audio.pause(); tAudio.pause(); } }
   const file = `react-${key}-${n}`;
   if (voiced && !noReactVoice.has(file)) {
-    rAudio.src = `assets/voice/${file}.mp3`;
+    rAudio.src = `${VOICE}${file}.mp3`;
     rAudio.onerror = () => noReactVoice.add(file);
     rAudio.play().catch(() => {});
   }
@@ -376,7 +379,7 @@ hibot.addEventListener('click', () => hibotPu(true));
 /* ---------- 知性 ---------- */
 // 知性の回だけ siki の横に出てきて、「知性」と聞こえるたびに、はい（吹き出しだけ。声はない）
 const chisei = $('#chisei');
-const CHISEI_WORD = '知性';
+const CHISEI_WORD = UI.chiseiWord || '知性';
 function chiseiHai(force = false) {
   if (!started || SECTIONS[active]?.id !== 'chisei' || (reactHold && !force)) return;
   chisei.classList.remove('pu'); void chisei.offsetWidth; chisei.classList.add('pu');
@@ -516,6 +519,9 @@ $('#sikiFig').addEventListener('pointerenter', () => react('siki'));
 
 /* ---------- 印刷 ---------- */
 const bioOf = (s) => s.printOnly || [];
+// 最後のクレジット。CREDITS.full を '---' の行で分けたかたまり
+const creditBlocks = () =>
+  (CREDITS.full || `${CREDITS.siki}\n${CREDITS.voice}`).split(/\n\s*---\s*\n/).map((b) => b.trim()).filter(Boolean);
 function buildPrint() {
   const rows = SECTIONS.map((s) => {
     const body = spoken(s).map((l) => `<p${l.gap ? ' class="gap"' : ''}>${esc(l.text)}</p>`).join('');
@@ -525,7 +531,7 @@ function buildPrint() {
     const bio = bioOf(s).length ? `<div class="pr-bio">${bioOf(s).map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : '';
     return `<tr><td class="pr-thumb"><img src="assets/movie/${s.id}.jpg" alt="" style="object-position:${s.focus || '50% 50%'}"></td><td><h2>${esc(s.title)}</h2>${body}${links}${credit}${bio}</td></tr>`;
   }).join('');
-  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>とりいめぐみが作ったものの面白がり方</p></div><table class="pr-table"><tbody>${rows}</tbody></table><p class="pr-foot">${esc(CREDITS.siki)}　／　${esc(CREDITS.voice)}</p>`;
+  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>${esc(UI.tagline || 'とりいめぐみが作ったものの面白がり方')}</p></div><table class="pr-table"><tbody>${rows}</tbody></table>${creditBlocks().map((b) => `<p class="pr-foot">${esc(b)}</p>`).join('')}`;
 }
 buildPrint();
 $('#btnPrint').addEventListener('click', () => window.print());
@@ -541,7 +547,7 @@ function plainText() {
       if (s.credit) out.push('', s.credit);
       return out.join('\n').trimEnd() + '\n';
     }),
-    ['---', CREDITS.siki, CREDITS.voice].join('\n') + '\n'
+    creditBlocks().map((b) => `---\n\n${b}\n`).join('\n')
   ).join('\n');
 }
 const dlg = $('#textDlg');
@@ -558,8 +564,8 @@ $('#btnCopy').addEventListener('click', async (e) => {
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
     try { ok = document.execCommand('copy'); } catch { ok = false; }
   }
-  e.currentTarget.textContent = ok ? 'コピーしました' : '選択したのでコピーしてね';
-  setTimeout(() => { $('#btnCopy').textContent = 'コピー'; }, 1800);
+  e.currentTarget.textContent = ok ? (UI.copied || 'コピーしました') : (UI.copyFail || '選択したのでコピーしてね');
+  setTimeout(() => { $('#btnCopy').textContent = UI.copy || 'コピー'; }, 1800);
 });
 
 /* ---------- スマホの目次 ---------- */

@@ -33,6 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: background .3s, color .3s;
 }
 .btn:hover { background: var(--theme); color: var(--on-theme); }
+a.btn { text-decoration: none; color: inherit; display: inline-block; } /* 言語の切りかえ */
 .btn:focus-visible, .toc button:focus-visible, .heart:focus-visible, .linkbtn:focus-visible, .play:focus-visible {
   outline: 3px solid var(--theme); outline-offset: 2px;
 }
@@ -286,5 +287,5 @@ body:not(.is-loading) .loader { opacity: 0; visibility: hidden; }
   .pr-bio { margin-top: 3mm; padding: 2.5mm 3mm; background: #eee; border-radius: 1.5mm; }
   .pr-bio p { margin: 0; }
   .pr-credit { margin-top: 2mm !important; font-size: 8.5pt; color: #555; }
-  .pr-foot { margin: 5mm 0 0; font-size: 8pt; color: #555; }
+  .pr-foot { margin: 5mm 0 0; font-size: 8pt; color: #555; white-space: pre-line; }
 }

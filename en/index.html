@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About Torii</title>
+<meta name="description" content="What Torii has made, and how to enjoy it">
+<meta property="og:title" content="About Torii">
+<meta property="og:description" content="What Torii has made, and how to enjoy it">
+<meta property="og:image" content="https://torii.xemono.life/assets/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://torii.xemono.life/en/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+<header class="hd">
+  <a class="brand" href="en/">megumitree</a>
+  <div class="hd-btns">
+    <button type="button" class="btn sp-only" id="btnToc" aria-controls="toc" aria-expanded="false">Contents</button>
+    <button type="button" class="btn" id="btnPrint">Print</button>
+    <button type="button" class="btn" id="btnText">Text</button>
+    <a class="btn" href="./" lang="ja">日本語</a>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+
+  <section class="stage" aria-label="Short videos">
+    <div class="feed" id="feed" tabindex="0"></div>
+    <div class="cap" id="cap" aria-hidden="true"></div>
+    <button type="button" class="heart" id="heart" aria-label="Heart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540L12 21.350z"/></svg>
+      <span id="heartN">0</span>
+    </button>
+  </section>
+
+  <aside class="script" id="script" aria-label="Script" aria-live="off">
+    <div class="script-body" id="scriptBody"></div>
+  </aside>
+
+  <div class="siki" id="siki">
+    <div class="siki-bubble" id="sikiBubble" role="status"></div>
+    <div class="siki-fig" id="sikiFig" role="img" aria-label="siki sokdo"></div>
+    <button type="button" class="hibot" id="hibot" aria-label="Hai-Robo" tabindex="-1">
+      <span class="hibot-pu" id="hibotPu">プ</span>
+      <img src="assets/hibot/hibot.png" alt="">
+    </button>
+    <button type="button" class="hibot" id="chisei" aria-label="Chisei" tabindex="-1">
+      <span class="hibot-pu">はい</span>
+      <img src="assets/chisei/chisei.png" alt="">
+    </button>
+  </div>
+</main>
+
+<div class="loader" id="loader">
+  <div class="loader-in">
+    <p class="loader-brand">megumitree</p>
+    <button type="button" class="play" id="btnStart" aria-label="Play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <p class="loader-note">Press play to start<br><small>With voice narration</small></p>
+  </div>
+</div>
+
+<dialog class="textdlg" id="textDlg">
+  <div class="textdlg-hd">
+    <strong>Text version</strong>
+    <span class="textdlg-btns">
+      <button type="button" class="btn" id="btnCopy">Copy</button>
+      <button type="button" class="btn" id="btnTextClose">Close</button>
+    </span>
+  </div>
+  <pre id="textPre"></pre>
+</dialog>
+
+<div class="print" id="print"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

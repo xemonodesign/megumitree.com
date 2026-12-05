@@ -1,0 +1,10 @@
+Hai-Robo
+
+Hai-Robo is a robot that joins your voice calls.
+In the gaps of people's conversation, it says "Pu."
+It's a cute pigeon robot that nods along for you.
+A comeback or a question takes actually understanding what is being said. But nodding along? If the timing is right, it just sounds right.
+I thought it would be nice if a cute robot did that, so I made one.
+It is now in more than 3,000 servers, saying "Pu" in everyone's calls.
+It's really cute. Why is it this cute?
+Come play with it on Discord!
