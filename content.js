@@ -194,7 +194,7 @@ export const CREDITS = {
 
 ---
 
-siki sokdo（しきそくど）はとりいめぐみオリジナル合成音声ボイスロイドです。
+siki sokdo（しきそくど）はとりいの声から作ったオリジナルの合成音声キャラクターです。
 
 音声学習元：とりいめぐみ@kinakobooster
 音声合成・Fish Audio S2 Pro（Built with Fish Audio）
