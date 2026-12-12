@@ -152,4 +152,4 @@ Illustration: Sae Tsukura (@saetsukura)
 
 ---
 
-Contact: contact@xemono.life
+Contact: contact @ xemono.life

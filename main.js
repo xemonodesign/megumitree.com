@@ -537,7 +537,7 @@ function buildPrint() {
     const bio = bioOf(s).length ? `<div class="pr-bio">${bioOf(s).map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : '';
     return `<tr><td class="pr-thumb"><img src="assets/movie/${s.id}.jpg" alt="" style="object-position:${s.focus || '50% 50%'}"></td><td><h2>${esc(s.title)}</h2>${body}${links}${credit}${bio}</td></tr>`;
   }).join('');
-  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>${esc(UI.tagline || 'とりいめぐみが作ったものの面白がり方')}</p></div><table class="pr-table"><tbody>${rows}</tbody></table>${creditBlocks().map((b) => `<p class="pr-foot">${esc(b)}</p>`).join('')}`;
+  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>${esc(UI.tagline || 'とりいめぐみが作ったものの面白がり方')}</p></div><table class="pr-table"><tbody>${rows}</tbody></table>${creditBlocks().concat(CREDITS.contact || []).map((b) => `<p class="pr-foot">${esc(b)}</p>`).join('')}`;
 }
 buildPrint();
 $('#btnPrint').addEventListener('click', () => window.print());

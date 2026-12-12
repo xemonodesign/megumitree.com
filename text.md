@@ -152,4 +152,4 @@ siki sokdo（しきそくど）はとりいの声から作ったオリジナル�
 
 ---
 
-連絡先：contact@xemono.life
+連絡先：contact @ xemono.life
