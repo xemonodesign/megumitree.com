@@ -17,6 +17,7 @@ const heart = $('#heart');
 const heartN = $('#heartN');
 
 let started = false;
+let silent = false; // 「字幕のみで開始」。声も効果音も鳴らさず、字幕だけ文字数の速さで進める
 let active = -1;
 
 /* ---------- 組み立て ---------- */
@@ -209,9 +210,9 @@ function startNarration(i, { first = false } = {}) {
   narr.playing = true;
   siki.classList.add('talk');
   // 声にタイトルが入っているときは、タイトルから
-  paintLine(!noVoice.has(sec.id) && TIMING[sec.id]?.length === narr.lines.length + 1 ? -1 : 0);
+  paintLine(!silent && !noVoice.has(sec.id) && TIMING[sec.id]?.length === narr.lines.length + 1 ? -1 : 0);
 
-  if (noVoice.has(sec.id)) return;
+  if (silent || noVoice.has(sec.id)) return;
   const a = narr.audio;
   a.src = `${VOICE}${sec.id}.mp3`;
   a.onloadedmetadata = () => { if (token === narr.token && isFinite(a.duration)) narr.dur = a.duration; };
@@ -259,8 +260,11 @@ function finishNarration(natural = false) {
   $$('.links').forEach((l) => l.classList.add('ready'));
 }
 
+// リンクのボタンにマウスを乗せているあいだは送らない（押そうとした瞬間に次へ行ってしまうので）。
+// タッチの画面では、押したあと :hover が残ることがあるので見ない
+const canHover = matchMedia('(hover: hover)').matches;
 function autoNext() {
-  if ($('#textDlg').open || toc.classList.contains('open')) { autoTimer = setTimeout(autoNext, 1500); return; }
+  if ($('#textDlg').open || toc.classList.contains('open') || (canHover && $('.linkbtn:hover'))) { autoTimer = setTimeout(autoNext, 1500); return; }
   if (active < SECTIONS.length - 1) { autoMove = true; goTo(active + 1); }
   else feed.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' });
 }
@@ -331,7 +335,7 @@ function react(key, { hold = true } = {}) {
   siki.classList.remove('react'); void siki.offsetWidth; siki.classList.add('react');
   faceLock = true; show(r.faces[Math.floor(Math.random() * r.faces.length)]);
 
-  const voiced = r.voice !== false;
+  const voiced = !silent && r.voice !== false;
   if (voiced && hold && narr.playing) { reactHold = true; if (narr.useAudio) { narr.audio.pause(); tAudio.pause(); } }
   const file = `react-${key}-${n}`;
   if (voiced && !noReactVoice.has(file)) {
@@ -370,8 +374,10 @@ function hibotPu(force = false) {
   let n = Math.floor(Math.random() * PIU.length);
   if (n === piuLast) n = (n + 1) % PIU.length;
   piuLast = n;
-  piuAudio.src = `assets/hibot/${PIU[n]}.mp3`;
-  piuAudio.play().catch(() => {});
+  if (!silent) {
+    piuAudio.src = `assets/hibot/${PIU[n]}.mp3`;
+    piuAudio.play().catch(() => {});
+  }
   hibot.classList.remove('pu'); void hibot.offsetWidth; hibot.classList.add('pu');
 }
 hibot.addEventListener('click', () => hibotPu(true));
@@ -531,7 +537,7 @@ function buildPrint() {
     const bio = bioOf(s).length ? `<div class="pr-bio">${bioOf(s).map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : '';
     return `<tr><td class="pr-thumb"><img src="assets/movie/${s.id}.jpg" alt="" style="object-position:${s.focus || '50% 50%'}"></td><td><h2>${esc(s.title)}</h2>${body}${links}${credit}${bio}</td></tr>`;
   }).join('');
-  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>${esc(UI.tagline || 'とりいめぐみが作ったものの面白がり方')}</p></div><table class="pr-table"><tbody>${rows}</tbody></table>${creditBlocks().map((b) => `<p class="pr-foot">${esc(b)}</p>`).join('')}`;
+  $('#print').innerHTML = `<div class="pr-hd"><h1>${SITE}</h1><p>${esc(UI.tagline || 'とりいめぐみが作ったものの面白がり方')}</p></div><table class="pr-table"><tbody>${rows}</tbody></table>${creditBlocks().concat(CREDITS.contact || []).map((b) => `<p class="pr-foot">${esc(b)}</p>`).join('')}`;
 }
 buildPrint();
 $('#btnPrint').addEventListener('click', () => window.print());
@@ -547,7 +553,7 @@ function plainText() {
       if (s.credit) out.push('', s.credit);
       return out.join('\n').trimEnd() + '\n';
     }),
-    creditBlocks().map((b) => `---\n\n${b}\n`).join('\n')
+    creditBlocks().concat(CREDITS.contact || []).map((b) => `---\n\n${b}\n`).join('\n')
   ).join('\n');
 }
 const dlg = $('#textDlg');
@@ -577,10 +583,12 @@ $('#btnToc').addEventListener('click', (e) => {
 /* ---------- 開始 ---------- */
 const SILENCE = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'; // 無音 0.05秒
 setActive(0);
-$('#btnStart').addEventListener('click', () => {
+function start(mute) {
+  silent = mute;
   started = true;
   track('start');
   document.body.classList.remove('is-loading');
+  if (silent) { videos[active].play().catch(() => {}); startNarration(active, { first: true }); feed.focus({ preventScroll: true }); return; }
   // スマホのSafariは、押した瞬間に鳴らした音声要素しかあとで鳴らせないので、ここで一度さわっておく
   // 鳴らすのは無音。前は「おおっ」の声で、消音が間に合わず聞こえることがあった
   rAudio.muted = true; rAudio.src = SILENCE;
@@ -592,4 +600,8 @@ $('#btnStart').addEventListener('click', () => {
   videos[active].play().catch(() => {});
   startNarration(active, { first: true });
   feed.focus({ preventScroll: true });
-});
+}
+$('#btnStart').addEventListener('click', () => start(false));
+$('#btnStartMute').addEventListener('click', () => start(true));
+// 開始前の画面からテキスト版を開く（再生は始めない）
+$('#btnTextOpen').addEventListener('click', () => dlg.showModal());

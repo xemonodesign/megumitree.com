@@ -148,4 +148,8 @@ siki sokdo（しきそくど）はとりいの声から作ったオリジナル�
 
 音声学習元：とりいめぐみ@kinakobooster  
 音声合成・Fish Audio S2 Pro（Built with Fish Audio）  
-イラスト：津倉冴@saetsukura
+イラスト：津倉冴@saetsukura  
+
+---
+
+連絡先：contact @ xemono.life
