@@ -148,4 +148,8 @@ siki sokdo is an original synthesized voice of Megumi Torii.
 
 Voice source: Megumi Torii (@kinakobooster)  
 Voice synthesis: Fish Audio S2 Pro (Built with Fish Audio)  
-Illustration: Sae Tsukura (@saetsukura)
+Illustration: Sae Tsukura (@saetsukura)  
+
+---
+
+Contact: contact@xemono.life

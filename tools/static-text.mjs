@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const ORIGIN = 'https://torii.xemono.life';
 const root = new URL('../', import.meta.url);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const blocks = (C) => (C.full || `${C.siki}\n${C.voice}`).split(/\n\s*---\s*\n/).map((b) => b.trim()).filter(Boolean);
+const blocks = (C) => (C.full || `${C.siki}\n${C.voice}`).split(/\n\s*---\s*\n/).map((b) => b.trim()).filter(Boolean).concat(C.contact || []);
 
 const LANGS = [
   { file: 'content.js', dir: '', title: 'とりいについて', tagline: 'とりいが作ったものと面白がり方の解説', other: '[English](en/text.md)' },
